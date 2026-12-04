@@ -83,14 +83,15 @@ static void render(int px,int py,int angle) {
     for(;i<COLS*ROWS*16;i++) bitmap[i]=0x2222;
     for(c=0;c<RAYS;c++) {
         /* 80 rays over a 90-degree camera plane; each covers 4x4 pixels. */
-        int plane=(c*128)/RAYS-64;
-        int rx=dx-(dy*plane)/64, ry=dy+(dx*plane)/64;
+        int plane=ray_plane[c];
+        int rx=dx-((s32)(short)dy*(short)plane)/64;
+        int ry=dy+((s32)(short)dx*(short)plane)/64;
         int mx=px>>8,my=py>>8, sx=rx<0?-1:1, sy=ry<0?-1:1;
         unsigned ax=rx<0?-rx:rx, ay=ry<0?-ry:ry;
-        s32 ddx=ax ? div16(65535,ax) : 0x7fffff;
-        s32 ddy=ay ? div16(65535,ay) : 0x7fffff;
-        s32 tx=(ddx*(sx<0?(px&255):256-(px&255)))>>8;
-        s32 ty=(ddy*(sy<0?(py&255):256-(py&255)))>>8;
+        s32 ddx=ax ? reciprocal[ax] : 0x7fffff;
+        s32 ddy=ay ? reciprocal[ay] : 0x7fffff;
+        s32 tx=ax ? ((u32)(u16)ddx*(u16)(sx<0?(px&255):256-(px&255)))>>8 : 0x7fffff;
+        s32 ty=ay ? ((u32)(u16)ddy*(u16)(sy<0?(py&255):256-(py&255)))>>8 : 0x7fffff;
         s32 dist; int side, texx, height, top, visible;
         u16 step, texpos;
         u16 *out=bitmap+((unsigned)c>>1)*16+(c&1);
@@ -99,11 +100,10 @@ static void render(int px,int py,int angle) {
             else { dist=ty; ty+=ddy; my+=sy; side=1; }
         } while(!wall(mx,my));
         if(dist<16) dist=16;
-        texx=((side ? px+(dist*rx)/256 : py+(dist*ry)/256)&255)>>2;
-        height=dist>9000 ? 1 : div16(9000,(u16)dist);
-        if(height<1) height=1;
+        texx=((side ? px+((s32)(short)dist*(short)rx)/256 : py+((s32)(short)dist*(short)ry)/256)&255)>>2;
+        height=dist>9000 ? 1 : wall_height[dist];
         top=(HALF_H-height)/2;
-        step=div16(16384,(u16)height);
+        step=texture_step[height];
         texpos=top<0 ? (u16)(-top*step) : 0;
         visible=height>HALF_H ? HALF_H : height;
         /* The generated strip mirrors samples across its vertical midpoint. */
