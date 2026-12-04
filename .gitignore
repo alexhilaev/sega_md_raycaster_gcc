@@ -1,2 +1,5 @@
 game.bin
 game.elf
+*.png
+*.jpg
+*.webp
