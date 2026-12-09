@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 552 552">
+  <!-- Original single room. Red outline = walls; blue fill = water. -->
+  <rect x="0" y="0" width="512" height="512" fill="none" stroke="#ff0000" stroke-width="3"/>
+  <rect x="128" y="128" width="256" height="256" fill="#0000ff" stroke="none"/>
+</svg>

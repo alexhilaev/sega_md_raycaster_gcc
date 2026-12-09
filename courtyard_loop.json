@@ -1,0 +1,2271 @@
+{
+  "map_name": "Courtyard Loop",
+  "format": "convex_portal_sectors_v1",
+  "coordinate_system": "svg_y_down",
+  "total_convex_sectors": 23,
+  "description": "Original layout; one source unit = one runtime horizontal unit. Heights are engine-native.",
+  "sectors": [
+    {
+      "id": 0,
+      "name": "Arrival room",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          256,
+          2560
+        ],
+        [
+          1280,
+          2560
+        ],
+        [
+          1280,
+          2816
+        ],
+        [
+          1280,
+          3328
+        ],
+        [
+          1280,
+          3584
+        ],
+        [
+          256,
+          3584
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            256,
+            2560
+          ],
+          "v2": [
+            1280,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            1280,
+            2560
+          ],
+          "v2": [
+            1280,
+            2816
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            1280,
+            2816
+          ],
+          "v2": [
+            1280,
+            3328
+          ],
+          "type": "portal",
+          "target_sector_id": 1
+        },
+        {
+          "v1": [
+            1280,
+            3328
+          ],
+          "v2": [
+            1280,
+            3584
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            1280,
+            3584
+          ],
+          "v2": [
+            256,
+            3584
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            256,
+            3584
+          ],
+          "v2": [
+            256,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Entry passage",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          1280,
+          2816
+        ],
+        [
+          1536,
+          2816
+        ],
+        [
+          2048,
+          2816
+        ],
+        [
+          2048,
+          3328
+        ],
+        [
+          1536,
+          3328
+        ],
+        [
+          1280,
+          3328
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            1280,
+            2816
+          ],
+          "v2": [
+            1536,
+            2816
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            1536,
+            2816
+          ],
+          "v2": [
+            2048,
+            2816
+          ],
+          "type": "portal",
+          "target_sector_id": 2
+        },
+        {
+          "v1": [
+            2048,
+            2816
+          ],
+          "v2": [
+            2048,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2048,
+            3328
+          ],
+          "v2": [
+            1536,
+            3328
+          ],
+          "type": "portal",
+          "target_sector_id": 8
+        },
+        {
+          "v1": [
+            1536,
+            3328
+          ],
+          "v2": [
+            1280,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            1280,
+            3328
+          ],
+          "v2": [
+            1280,
+            2816
+          ],
+          "type": "portal",
+          "target_sector_id": 0
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Northward bend",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          1536,
+          1792
+        ],
+        [
+          2048,
+          1792
+        ],
+        [
+          2048,
+          2304
+        ],
+        [
+          2048,
+          2816
+        ],
+        [
+          1536,
+          2816
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            1536,
+            1792
+          ],
+          "v2": [
+            2048,
+            1792
+          ],
+          "type": "portal",
+          "target_sector_id": 9
+        },
+        {
+          "v1": [
+            2048,
+            1792
+          ],
+          "v2": [
+            2048,
+            2304
+          ],
+          "type": "portal",
+          "target_sector_id": 3
+        },
+        {
+          "v1": [
+            2048,
+            2304
+          ],
+          "v2": [
+            2048,
+            2816
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2048,
+            2816
+          ],
+          "v2": [
+            1536,
+            2816
+          ],
+          "type": "portal",
+          "target_sector_id": 1
+        },
+        {
+          "v1": [
+            1536,
+            2816
+          ],
+          "v2": [
+            1536,
+            1792
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Courtyard approach",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          2048,
+          1792
+        ],
+        [
+          2816,
+          1792
+        ],
+        [
+          2816,
+          2048
+        ],
+        [
+          2816,
+          2304
+        ],
+        [
+          2048,
+          2304
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            2048,
+            1792
+          ],
+          "v2": [
+            2816,
+            1792
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2816,
+            1792
+          ],
+          "v2": [
+            2816,
+            2048
+          ],
+          "type": "portal",
+          "target_sector_id": 4
+        },
+        {
+          "v1": [
+            2816,
+            2048
+          ],
+          "v2": [
+            2816,
+            2304
+          ],
+          "type": "portal",
+          "target_sector_id": 5
+        },
+        {
+          "v1": [
+            2816,
+            2304
+          ],
+          "v2": [
+            2048,
+            2304
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2048,
+            2304
+          ],
+          "v2": [
+            2048,
+            1792
+          ],
+          "type": "portal",
+          "target_sector_id": 2
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Courtyard north",
+      "floor_height": 0,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          2816,
+          1280
+        ],
+        [
+          4096,
+          1280
+        ],
+        [
+          4608,
+          1280
+        ],
+        [
+          4864,
+          1280
+        ],
+        [
+          4864,
+          2048
+        ],
+        [
+          4096,
+          2048
+        ],
+        [
+          3584,
+          2048
+        ],
+        [
+          2816,
+          2048
+        ],
+        [
+          2816,
+          1792
+        ],
+        [
+          2816,
+          1536
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            2816,
+            1280
+          ],
+          "v2": [
+            4096,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4096,
+            1280
+          ],
+          "v2": [
+            4608,
+            1280
+          ],
+          "type": "portal",
+          "target_sector_id": 11
+        },
+        {
+          "v1": [
+            4608,
+            1280
+          ],
+          "v2": [
+            4864,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4864,
+            1280
+          ],
+          "v2": [
+            4864,
+            2048
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4864,
+            2048
+          ],
+          "v2": [
+            4096,
+            2048
+          ],
+          "type": "portal",
+          "target_sector_id": 6
+        },
+        {
+          "v1": [
+            4096,
+            2048
+          ],
+          "v2": [
+            3584,
+            2048
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            3584,
+            2048
+          ],
+          "v2": [
+            2816,
+            2048
+          ],
+          "type": "portal",
+          "target_sector_id": 5
+        },
+        {
+          "v1": [
+            2816,
+            2048
+          ],
+          "v2": [
+            2816,
+            1792
+          ],
+          "type": "portal",
+          "target_sector_id": 3
+        },
+        {
+          "v1": [
+            2816,
+            1792
+          ],
+          "v2": [
+            2816,
+            1536
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2816,
+            1536
+          ],
+          "v2": [
+            2816,
+            1280
+          ],
+          "type": "portal",
+          "target_sector_id": 10
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Courtyard west",
+      "floor_height": 0,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          2816,
+          2048
+        ],
+        [
+          3584,
+          2048
+        ],
+        [
+          3584,
+          2560
+        ],
+        [
+          2816,
+          2560
+        ],
+        [
+          2816,
+          2304
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            2816,
+            2048
+          ],
+          "v2": [
+            3584,
+            2048
+          ],
+          "type": "portal",
+          "target_sector_id": 4
+        },
+        {
+          "v1": [
+            3584,
+            2048
+          ],
+          "v2": [
+            3584,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            3584,
+            2560
+          ],
+          "v2": [
+            2816,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 7
+        },
+        {
+          "v1": [
+            2816,
+            2560
+          ],
+          "v2": [
+            2816,
+            2304
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2816,
+            2304
+          ],
+          "v2": [
+            2816,
+            2048
+          ],
+          "type": "portal",
+          "target_sector_id": 3
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Courtyard east",
+      "floor_height": 0,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          4096,
+          2048
+        ],
+        [
+          4864,
+          2048
+        ],
+        [
+          4864,
+          2304
+        ],
+        [
+          4864,
+          2560
+        ],
+        [
+          4096,
+          2560
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            4096,
+            2048
+          ],
+          "v2": [
+            4864,
+            2048
+          ],
+          "type": "portal",
+          "target_sector_id": 4
+        },
+        {
+          "v1": [
+            4864,
+            2048
+          ],
+          "v2": [
+            4864,
+            2304
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4864,
+            2304
+          ],
+          "v2": [
+            4864,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 16
+        },
+        {
+          "v1": [
+            4864,
+            2560
+          ],
+          "v2": [
+            4096,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 7
+        },
+        {
+          "v1": [
+            4096,
+            2560
+          ],
+          "v2": [
+            4096,
+            2048
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Courtyard south",
+      "floor_height": 0,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          2816,
+          2560
+        ],
+        [
+          3584,
+          2560
+        ],
+        [
+          4096,
+          2560
+        ],
+        [
+          4864,
+          2560
+        ],
+        [
+          4864,
+          3328
+        ],
+        [
+          3584,
+          3328
+        ],
+        [
+          3072,
+          3328
+        ],
+        [
+          2816,
+          3328
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            2816,
+            2560
+          ],
+          "v2": [
+            3584,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 5
+        },
+        {
+          "v1": [
+            3584,
+            2560
+          ],
+          "v2": [
+            4096,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4096,
+            2560
+          ],
+          "v2": [
+            4864,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 6
+        },
+        {
+          "v1": [
+            4864,
+            2560
+          ],
+          "v2": [
+            4864,
+            3328
+          ],
+          "type": "portal",
+          "target_sector_id": 16
+        },
+        {
+          "v1": [
+            4864,
+            3328
+          ],
+          "v2": [
+            3584,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            3584,
+            3328
+          ],
+          "v2": [
+            3072,
+            3328
+          ],
+          "type": "portal",
+          "target_sector_id": 17
+        },
+        {
+          "v1": [
+            3072,
+            3328
+          ],
+          "v2": [
+            2816,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2816,
+            3328
+          ],
+          "v2": [
+            2816,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "South side room",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          1536,
+          3328
+        ],
+        [
+          2048,
+          3328
+        ],
+        [
+          2560,
+          3328
+        ],
+        [
+          2560,
+          3840
+        ],
+        [
+          2560,
+          4096
+        ],
+        [
+          1536,
+          4096
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            1536,
+            3328
+          ],
+          "v2": [
+            2048,
+            3328
+          ],
+          "type": "portal",
+          "target_sector_id": 1
+        },
+        {
+          "v1": [
+            2048,
+            3328
+          ],
+          "v2": [
+            2560,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2560,
+            3328
+          ],
+          "v2": [
+            2560,
+            3840
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2560,
+            3840
+          ],
+          "v2": [
+            2560,
+            4096
+          ],
+          "type": "portal",
+          "target_sector_id": 18
+        },
+        {
+          "v1": [
+            2560,
+            4096
+          ],
+          "v2": [
+            1536,
+            4096
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            1536,
+            4096
+          ],
+          "v2": [
+            1536,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "North side room",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          1024,
+          1024
+        ],
+        [
+          2048,
+          1024
+        ],
+        [
+          2048,
+          1536
+        ],
+        [
+          2048,
+          1792
+        ],
+        [
+          1536,
+          1792
+        ],
+        [
+          1024,
+          1792
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            1024,
+            1024
+          ],
+          "v2": [
+            2048,
+            1024
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2048,
+            1024
+          ],
+          "v2": [
+            2048,
+            1536
+          ],
+          "type": "portal",
+          "target_sector_id": 10
+        },
+        {
+          "v1": [
+            2048,
+            1536
+          ],
+          "v2": [
+            2048,
+            1792
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2048,
+            1792
+          ],
+          "v2": [
+            1536,
+            1792
+          ],
+          "type": "portal",
+          "target_sector_id": 2
+        },
+        {
+          "v1": [
+            1536,
+            1792
+          ],
+          "v2": [
+            1024,
+            1792
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            1024,
+            1792
+          ],
+          "v2": [
+            1024,
+            1024
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Upper loop passage",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          2048,
+          1024
+        ],
+        [
+          2816,
+          1024
+        ],
+        [
+          2816,
+          1280
+        ],
+        [
+          2816,
+          1536
+        ],
+        [
+          2048,
+          1536
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            2048,
+            1024
+          ],
+          "v2": [
+            2816,
+            1024
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2816,
+            1024
+          ],
+          "v2": [
+            2816,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2816,
+            1280
+          ],
+          "v2": [
+            2816,
+            1536
+          ],
+          "type": "portal",
+          "target_sector_id": 4
+        },
+        {
+          "v1": [
+            2816,
+            1536
+          ],
+          "v2": [
+            2048,
+            1536
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2048,
+            1536
+          ],
+          "v2": [
+            2048,
+            1024
+          ],
+          "type": "portal",
+          "target_sector_id": 9
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Gallery step one",
+      "floor_height": 1,
+      "ceiling_height": 8,
+      "polygon": [
+        [
+          4096,
+          1024
+        ],
+        [
+          4608,
+          1024
+        ],
+        [
+          4608,
+          1280
+        ],
+        [
+          4096,
+          1280
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            4096,
+            1024
+          ],
+          "v2": [
+            4608,
+            1024
+          ],
+          "type": "portal",
+          "target_sector_id": 12
+        },
+        {
+          "v1": [
+            4608,
+            1024
+          ],
+          "v2": [
+            4608,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4608,
+            1280
+          ],
+          "v2": [
+            4096,
+            1280
+          ],
+          "type": "portal",
+          "target_sector_id": 4
+        },
+        {
+          "v1": [
+            4096,
+            1280
+          ],
+          "v2": [
+            4096,
+            1024
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Gallery step two",
+      "floor_height": 2,
+      "ceiling_height": 9,
+      "polygon": [
+        [
+          4096,
+          768
+        ],
+        [
+          4608,
+          768
+        ],
+        [
+          4608,
+          1024
+        ],
+        [
+          4096,
+          1024
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            4096,
+            768
+          ],
+          "v2": [
+            4608,
+            768
+          ],
+          "type": "portal",
+          "target_sector_id": 13
+        },
+        {
+          "v1": [
+            4608,
+            768
+          ],
+          "v2": [
+            4608,
+            1024
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4608,
+            1024
+          ],
+          "v2": [
+            4096,
+            1024
+          ],
+          "type": "portal",
+          "target_sector_id": 11
+        },
+        {
+          "v1": [
+            4096,
+            1024
+          ],
+          "v2": [
+            4096,
+            768
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Raised gallery",
+      "floor_height": 3,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          3328,
+          256
+        ],
+        [
+          5376,
+          256
+        ],
+        [
+          5376,
+          768
+        ],
+        [
+          4608,
+          768
+        ],
+        [
+          4096,
+          768
+        ],
+        [
+          3328,
+          768
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            3328,
+            256
+          ],
+          "v2": [
+            5376,
+            256
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5376,
+            256
+          ],
+          "v2": [
+            5376,
+            768
+          ],
+          "type": "portal",
+          "target_sector_id": 14
+        },
+        {
+          "v1": [
+            5376,
+            768
+          ],
+          "v2": [
+            4608,
+            768
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4608,
+            768
+          ],
+          "v2": [
+            4096,
+            768
+          ],
+          "type": "portal",
+          "target_sector_id": 12
+        },
+        {
+          "v1": [
+            4096,
+            768
+          ],
+          "v2": [
+            3328,
+            768
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            3328,
+            768
+          ],
+          "v2": [
+            3328,
+            256
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Exit approach",
+      "floor_height": 3,
+      "ceiling_height": 9,
+      "polygon": [
+        [
+          5376,
+          256
+        ],
+        [
+          5888,
+          256
+        ],
+        [
+          5888,
+          768
+        ],
+        [
+          5376,
+          768
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            5376,
+            256
+          ],
+          "v2": [
+            5888,
+            256
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5888,
+            256
+          ],
+          "v2": [
+            5888,
+            768
+          ],
+          "type": "portal",
+          "target_sector_id": 15
+        },
+        {
+          "v1": [
+            5888,
+            768
+          ],
+          "v2": [
+            5376,
+            768
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5376,
+            768
+          ],
+          "v2": [
+            5376,
+            256
+          ],
+          "type": "portal",
+          "target_sector_id": 13
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Exit chamber",
+      "floor_height": 3,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          5888,
+          256
+        ],
+        [
+          6656,
+          256
+        ],
+        [
+          6656,
+          1280
+        ],
+        [
+          6144,
+          1280
+        ],
+        [
+          5888,
+          1280
+        ],
+        [
+          5888,
+          768
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            5888,
+            256
+          ],
+          "v2": [
+            6656,
+            256
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6656,
+            256
+          ],
+          "v2": [
+            6656,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6656,
+            1280
+          ],
+          "v2": [
+            6144,
+            1280
+          ],
+          "type": "portal",
+          "target_sector_id": 22
+        },
+        {
+          "v1": [
+            6144,
+            1280
+          ],
+          "v2": [
+            5888,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5888,
+            1280
+          ],
+          "v2": [
+            5888,
+            768
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5888,
+            768
+          ],
+          "v2": [
+            5888,
+            256
+          ],
+          "type": "portal",
+          "target_sector_id": 14
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "East side room",
+      "floor_height": 0,
+      "ceiling_height": 7,
+      "polygon": [
+        [
+          4864,
+          2304
+        ],
+        [
+          5888,
+          2304
+        ],
+        [
+          5888,
+          2560
+        ],
+        [
+          5888,
+          3072
+        ],
+        [
+          5888,
+          3328
+        ],
+        [
+          4864,
+          3328
+        ],
+        [
+          4864,
+          2560
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            4864,
+            2304
+          ],
+          "v2": [
+            5888,
+            2304
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5888,
+            2304
+          ],
+          "v2": [
+            5888,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5888,
+            2560
+          ],
+          "v2": [
+            5888,
+            3072
+          ],
+          "type": "portal",
+          "target_sector_id": 19
+        },
+        {
+          "v1": [
+            5888,
+            3072
+          ],
+          "v2": [
+            5888,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5888,
+            3328
+          ],
+          "v2": [
+            4864,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4864,
+            3328
+          ],
+          "v2": [
+            4864,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 7
+        },
+        {
+          "v1": [
+            4864,
+            2560
+          ],
+          "v2": [
+            4864,
+            2304
+          ],
+          "type": "portal",
+          "target_sector_id": 6
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "South passage",
+      "floor_height": 0,
+      "ceiling_height": 6,
+      "polygon": [
+        [
+          3072,
+          3328
+        ],
+        [
+          3584,
+          3328
+        ],
+        [
+          3584,
+          3840
+        ],
+        [
+          3072,
+          3840
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            3072,
+            3328
+          ],
+          "v2": [
+            3584,
+            3328
+          ],
+          "type": "portal",
+          "target_sector_id": 7
+        },
+        {
+          "v1": [
+            3584,
+            3328
+          ],
+          "v2": [
+            3584,
+            3840
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            3584,
+            3840
+          ],
+          "v2": [
+            3072,
+            3840
+          ],
+          "type": "portal",
+          "target_sector_id": 18
+        },
+        {
+          "v1": [
+            3072,
+            3840
+          ],
+          "v2": [
+            3072,
+            3328
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Lower store room",
+      "floor_height": 0,
+      "ceiling_height": 7,
+      "polygon": [
+        [
+          2560,
+          3840
+        ],
+        [
+          3072,
+          3840
+        ],
+        [
+          3584,
+          3840
+        ],
+        [
+          4096,
+          3840
+        ],
+        [
+          4096,
+          4608
+        ],
+        [
+          2560,
+          4608
+        ],
+        [
+          2560,
+          4096
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            2560,
+            3840
+          ],
+          "v2": [
+            3072,
+            3840
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            3072,
+            3840
+          ],
+          "v2": [
+            3584,
+            3840
+          ],
+          "type": "portal",
+          "target_sector_id": 17
+        },
+        {
+          "v1": [
+            3584,
+            3840
+          ],
+          "v2": [
+            4096,
+            3840
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4096,
+            3840
+          ],
+          "v2": [
+            4096,
+            4608
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            4096,
+            4608
+          ],
+          "v2": [
+            2560,
+            4608
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2560,
+            4608
+          ],
+          "v2": [
+            2560,
+            4096
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            2560,
+            4096
+          ],
+          "v2": [
+            2560,
+            3840
+          ],
+          "type": "portal",
+          "target_sector_id": 8
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "East step one",
+      "floor_height": 1,
+      "ceiling_height": 8,
+      "polygon": [
+        [
+          5888,
+          2560
+        ],
+        [
+          6400,
+          2560
+        ],
+        [
+          6400,
+          3072
+        ],
+        [
+          5888,
+          3072
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            5888,
+            2560
+          ],
+          "v2": [
+            6400,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6400,
+            2560
+          ],
+          "v2": [
+            6400,
+            3072
+          ],
+          "type": "portal",
+          "target_sector_id": 20
+        },
+        {
+          "v1": [
+            6400,
+            3072
+          ],
+          "v2": [
+            5888,
+            3072
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            5888,
+            3072
+          ],
+          "v2": [
+            5888,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 16
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "East step two",
+      "floor_height": 2,
+      "ceiling_height": 9,
+      "polygon": [
+        [
+          6400,
+          2560
+        ],
+        [
+          6912,
+          2560
+        ],
+        [
+          6912,
+          3072
+        ],
+        [
+          6400,
+          3072
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            6400,
+            2560
+          ],
+          "v2": [
+            6912,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 21
+        },
+        {
+          "v1": [
+            6912,
+            2560
+          ],
+          "v2": [
+            6912,
+            3072
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6912,
+            3072
+          ],
+          "v2": [
+            6400,
+            3072
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6400,
+            3072
+          ],
+          "v2": [
+            6400,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 19
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Raised return",
+      "floor_height": 3,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          6400,
+          1792
+        ],
+        [
+          6912,
+          1792
+        ],
+        [
+          6912,
+          2560
+        ],
+        [
+          6400,
+          2560
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            6400,
+            1792
+          ],
+          "v2": [
+            6912,
+            1792
+          ],
+          "type": "portal",
+          "target_sector_id": 22
+        },
+        {
+          "v1": [
+            6912,
+            1792
+          ],
+          "v2": [
+            6912,
+            2560
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6912,
+            2560
+          ],
+          "v2": [
+            6400,
+            2560
+          ],
+          "type": "portal",
+          "target_sector_id": 20
+        },
+        {
+          "v1": [
+            6400,
+            2560
+          ],
+          "v2": [
+            6400,
+            1792
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Exit return bend",
+      "floor_height": 3,
+      "ceiling_height": 10,
+      "polygon": [
+        [
+          6144,
+          1280
+        ],
+        [
+          6656,
+          1280
+        ],
+        [
+          6912,
+          1280
+        ],
+        [
+          6912,
+          1792
+        ],
+        [
+          6400,
+          1792
+        ],
+        [
+          6144,
+          1792
+        ]
+      ],
+      "edges": [
+        {
+          "v1": [
+            6144,
+            1280
+          ],
+          "v2": [
+            6656,
+            1280
+          ],
+          "type": "portal",
+          "target_sector_id": 15
+        },
+        {
+          "v1": [
+            6656,
+            1280
+          ],
+          "v2": [
+            6912,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6912,
+            1280
+          ],
+          "v2": [
+            6912,
+            1792
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6912,
+            1792
+          ],
+          "v2": [
+            6400,
+            1792
+          ],
+          "type": "portal",
+          "target_sector_id": 21
+        },
+        {
+          "v1": [
+            6400,
+            1792
+          ],
+          "v2": [
+            6144,
+            1792
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        },
+        {
+          "v1": [
+            6144,
+            1792
+          ],
+          "v2": [
+            6144,
+            1280
+          ],
+          "type": "wall",
+          "target_sector_id": null
+        }
+      ]
+    }
+  ]
+}

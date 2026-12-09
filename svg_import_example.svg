@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <title>Original courtyard importer example</title>
+  <g fill="none" stroke="#ff0000">
+    <!-- Concave outer boundary: arrival alcove opens into a courtyard. -->
+    <polygon points="10,40 40,40 40,10 150,10 150,110 40,110 40,80 10,80"/>
+    <!-- Solid planter inside the courtyard. -->
+    <rect x="80" y="45" width="25" height="30"/>
+  </g>
+  <!-- Guide only; deliberately not a wall. -->
+  <line stroke="#660000" x1="20" y1="60" x2="135" y2="60"/>
+</svg>

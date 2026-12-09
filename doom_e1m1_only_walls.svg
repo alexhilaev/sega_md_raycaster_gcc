@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1000"
+   height="1000"
+   viewBox="-818 1998 4676 2916"
+   style="background:#000000"
+   version="1.1"
+   id="svg952"
+   sodipodi:docname="doom_e1m1_only_walls.svg"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs956" />
+  <sodipodi:namedview
+     id="namedview954"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="true"
+     inkscape:zoom="8"
+     inkscape:cx="328.25"
+     inkscape:cy="385.1875"
+     inkscape:window-width="2560"
+     inkscape:window-height="1351"
+     inkscape:window-x="0"
+     inkscape:window-y="28"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="grid-collapse-marks">
+    <inkscape:grid
+       type="xygrid"
+       id="grid35971" />
+  </sodipodi:namedview>
+  <path
+     style="fill:none;stroke:#ff0000;stroke-width:4.676;stroke-dasharray:none;stroke-opacity:1"
+     d="m -46.46,3058.54 v 140.28 L 117.2,3339.1 H 491.28 V 3198.82 H 654.94 V 3456 l 257.18,0 v 46.76 h 210.42 V 3456 l 210.42,0 1.1072,-678.4336 43.4736,-310.7415 282.7392,-16.1649 v 257.18 h 490.98 v -70.14 h 303.94 v -46.76 l 257.18,46.76 210.42,233.8 h -163.66 v 631.26 H 2922.8 V 4040.5 H 2689 v 374.08 h 233.8 v 140.28 h -46.76 v 233.8 h 233.8 v -233.8 h -46.76 v -140.28 h 233.8 V 4040.5 h -233.8 v -537.74 l 327.32,-4.676 V 2871.5 h -327.32 l -140.28,-280.56 -210.42,-116.9 -257.18,-46.76 v -467.6 h -794.92 v 350.7 l -270.5433,25.9019 -157.8524,82.32 L 1192.68,2848.12 H 795.22 654.94 v 210.42 H 491.28 V 2918.26 H 117.2 Z"
+     id="path25701"
+     sodipodi:nodetypes="ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" />
+  <rect
+     style="fill:none;stroke:#ff0000;stroke-width:4.676"
+     id="rect44875"
+     width="44.42202"
+     height="44.421982"
+     x="820.93799"
+     y="2966.189" />
+  <rect
+     style="fill:none;stroke:#ff0000;stroke-width:4.676"
+     id="rect44877"
+     width="44.422085"
+     height="44.421982"
+     x="1148.2581"
+     y="2965.02" />
+  <rect
+     style="fill:none;stroke:#ff0000;stroke-width:4.676"
+     id="rect44879"
+     width="44.42202"
+     height="44.422161"
+     x="820.93799"
+     y="3293.509" />
+  <rect
+     style="fill:none;stroke:#ff0000;stroke-width:4.676"
+     id="rect44881"
+     width="44.422085"
+     height="44.422161"
+     x="1148.2581"
+     y="3294.678" />
+  <rect
+     style="fill:#0000ff;stroke:none;stroke-width:4.676"
+     id="rect52720"
+     width="266.53195"
+     height="280.56009"
+     x="874.71198"
+     y="3011.78"
+     ry="0" />
+  <g
+     id="grid-collapse-marks"
+     inkscape:groupmode="layer"
+     inkscape:label="Green: grid geometry problems"
+     fill="none"
+     stroke="#00cc44"
+     pointer-events="none">
+    <desc
+       id="desc54527">Quantization diagnostics: scale=2, simplify=True, min-edge=0.0. Generated seams may collapse inside wide rooms. Marks do not imply narrow corridors. This is not a complete map validator.</desc>
+  </g>
+</svg>

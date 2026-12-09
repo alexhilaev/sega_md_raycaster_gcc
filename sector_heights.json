@@ -1,0 +1,7 @@
+{
+  "regions": [
+    {"bounds": [25, 14, 42, 28], "ceiling": 9},
+    {"bounds": [23, 4, 46, 8], "ceiling": 5},
+    {"bounds": [54, 9, 61, 13], "ceiling": 9}
+  ]
+}

@@ -1,5 +1,6 @@
-/* 68000 fixed-point DDA raycaster: 112 rays (224x144), 64x40 map, 45-deg walls, solid steps, status bar. */
+/* 68000 convex-sector portal renderer; map compiled from the current grid. */
 #include "assets.h"
+#include "wall_palette.h"
 #include "doom_map.h"
 
 typedef unsigned char u8;
@@ -15,7 +16,7 @@ typedef long s32;
 #define COLS 28
 #define ROWS 18
 #define RAYS 112
-#define HALF_H 36
+#define HALF_H 72
 #define VIEW_X 6
 
 #define MAP_W 64
@@ -113,35 +114,20 @@ static void clear_sky_floor(void) {
 }
 
 static void draw_span(u8 *out, const u8 *tex, int y0, int y1, u16 pos, u16 step) {
-    int y;
-    if (y0 < 0) {
-        pos += (u16)(-y0) * step;
-        y0 = 0;
-    }
+    if (y0 < 0) { pos += (u16)(-y0) * step; y0 = 0; }
     if (y1 >= HALF_H) y1 = HALF_H - 1;
-    for (y = y0; y <= y1; y++) {
-        u8 p = tex[(pos >> 8) & 31];
-        u8 *dst = out + row_byte_offset[y];
-        pos += step;
-        dst[0] = p;
-        dst[4] = p;
-        dst[8] = p;
-        dst[12] = p;
-    }
+    if (y0 <= y1) draw_span_asm(out,tex,pos,step,y0,y1-y0);
 }
 
-/* Fill vertical column span with a solid color (used for step risers and step floors) */
+/* Generated entry points use fixed tile offsets and no per-pixel address math. */
 static void fill_solid_span(u8 *out, u8 col_byte, int y0, int y1) {
-    int y;
+    /* These unresolved pixels still contain clear_sky_floor's background.
+       Portal clipping guarantees that no earlier wall/surface is overwritten. */
+    if ((col_byte==0x11 && y1<HALF_H/2) ||
+        (col_byte==0x22 && y0>=HALF_H/2)) return;
     if (y0 < 0) y0 = 0;
     if (y1 >= HALF_H) y1 = HALF_H - 1;
-    for (y = y0; y <= y1; y++) {
-        u8 *dst = out + row_byte_offset[y];
-        dst[0] = col_byte;
-        dst[4] = col_byte;
-        dst[8] = col_byte;
-        dst[12] = col_byte;
-    }
+    if (y0 <= y1) fill_span_asm(out,col_byte,y0,y1-y0);
 }
 
 static u8 flat_map[MAP_SIZE];
@@ -539,11 +525,8 @@ static void init_status_bar(void) {
 
 /* ---------------- Minimap (64x40 pixels = 8x5 tiles) ---------------- */
 
-static void update_minimap(int px, int py) {
+static void build_minimap(void) {
     int mx, my, i;
-    int pmx = px >> 8;
-    int pmy = py >> 8;
-    u8 blink = (vblank_ticks >> 3) & 1;
 
     for (i = 0; i < MAP_TILES_CNT * 16; i++) minimap_buf[i] = 0;
 
@@ -553,9 +536,7 @@ static void update_minimap(int px, int py) {
         for (mx = 0; mx < MAP_W; mx++) {
             u8 tile = flat_map[(my << 6) | mx];
             u8 col = 0;
-            if (mx == pmx && my == pmy) {
-                col = blink ? 15 : 8; /* Blinking player dot */
-            } else if (tile == TILE_WALL || tile == TILE_DIAG_NE || tile == TILE_DIAG_NW) {
+            if (tile == TILE_WALL || tile == TILE_DIAG_NE || tile == TILE_DIAG_NW) {
                 col = 11;             /* Walls */
             } else if (tile == TILE_DOOR) {
                 col = 14;             /* Doors */
@@ -577,16 +558,48 @@ static void update_minimap(int px, int py) {
     for (i = 0; i < MAP_TILES_CNT * 16; i++) DATA = minimap_buf[i];
 }
 
-static int blocked(int px, int py, int cur_z) {
+/* Upload only the old/new marker's word. Restore its original static pixels,
+   so crossing walls/steps never leaves a trail or damages the minimap. */
+static void update_minimap(int px,int py) {
+    /* Zero-initialized state stays in RAM; this freestanding ROM has no
+       writable initialized-data copy. Store the previous word index plus one. */
+    static int initialized,old_word;
+    int x=px>>8,y=py>>8,index;
+    u16 word;
+    if(!initialized) { build_minimap(); initialized=1; }
+    if(old_word) {
+        vram(MAP_TILE_BASE*32+(old_word-1)*2);
+        DATA=minimap_buf[old_word-1];
+        old_word=0;
+    }
+    if(x<0 || x>=MAP_W || y<0 || y>=MAP_H) return;
+    index=((y>>3)*MAP_TILES_X+(x>>3))*16+(y&7)*2+((x&7)>>2);
+    word=minimap_buf[index];
+    {
+        int shift=(3-(x&3))*4;
+        u16 col=(vblank_ticks>>3)&1?15:8;
+        word=(word&~(15u<<shift))|(col<<shift);
+    }
+    vram(MAP_TILE_BASE*32+index*2);
+    DATA=word;
+    old_word=index+1;
+}
+
+#include "portal_renderer.h"
+
+static int blocked(int px, int py, int cur_z, int cur_ceiling) {
+#ifdef PORTAL_VECTOR_MAP
+    return portal_vector_blocked(px,py,cur_z,cur_ceiling);
+#else
     int mx = px >> 8;
     int my = py >> 8;
     u8 tile;
-    int target_z;
 
     if (mx < 0 || mx >= MAP_W || my < 0 || my >= MAP_H) return 1;
     tile = flat_map[(my << 6) | mx];
 
     if (tile == TILE_WALL || tile == TILE_DOOR) return 1;
+    if (!portal_can_enter(portal_sector_at(px,py),cur_z,cur_ceiling)) return 1;
 
     if (tile == TILE_DIAG_NE) {
         int lx = px & 255;
@@ -605,10 +618,8 @@ static int blocked(int px, int py, int cur_z) {
         return 0;
     }
 
-    target_z = cell_floor_z(tile);
-    if (target_z - cur_z > 1) return 1;
-
     return 0;
+#endif
 }
 
 static u16 pad(void) {
@@ -627,10 +638,15 @@ static void init(void) {
 
     for (y = 0; y < MAP_H; y++)
         for (x = 0; x < MAP_W; x++)
-            flat_map[(y << 6) | x] = doom_map[y][x];
+            flat_map[(y << 6) | x] =
+#ifdef PORTAL_VECTOR_MAP
+                json_collision_map[(y << 6) | x];
+#else
+                doom_map[y][x];
+#endif
 
     for (i = 0; i < HALF_H; i++)
-        row_byte_offset[i] = (i >> 1) * COLS * 32 + (i & 1) * 16;
+        row_byte_offset[i] = (i >> 2) * COLS * 32 + (i & 3) * 8;
 
     for (i = 0; i < 24; i++) reg(i, regs[i]);
     vram(0); for (i = 0; i < 32768; i++) DATA = 0;
@@ -641,6 +657,9 @@ static void init(void) {
 
     /* Palette 1 (CRAM 16..31): 1:1 Doomguy mugshot colors + frame bevels */
     for (i = 0; i < 16; i++) DATA = face_pal[i];
+
+    /* Palette 2: colored walls, with the same sky/floor entries. */
+    for (i = 0; i < 16; i++) DATA = wall_palette[i];
 
     {
         static const u8 glyphs[13][7]={
@@ -671,7 +690,7 @@ static void init(void) {
         }
         /* Centered 28x18 tile 3D viewport (x=6..33, y=5..22) */
         if (y >= 5 && y < 23 && x >= VIEW_X && x < VIEW_X + COLS) {
-            tile = 1 + (y - 5) * COLS + (x - VIEW_X);
+            tile = (1 + (y - 5) * COLS + (x - VIEW_X)) | (2 << 13);
         }
         /* 28x4 tile Doom status bar directly below the 3D viewport (x=6..33, y=23..26) */
         if (y >= 23 && y < 23 + SBAR_TILES_Y && x >= VIEW_X && x < VIEW_X + SBAR_TILES_X) {
@@ -693,184 +712,7 @@ static void init(void) {
     __asm__ volatile ("move.w #0x2000,%%sr" ::: "cc", "memory");
 }
 
-static void render(int px, int py, int angle, int player_z) {
-    int c;
-    short dx = sintab[(angle + 64) & 255];
-    short dy = sintab[angle & 255];
-    u8 p_frac_x = px & 255;
-    u8 p_frac_y = py & 255;
-    int start_mx = px >> 8;
-    int start_my = py >> 8;
 
-    clear_sky_floor();
-
-    for (c = 0; c < RAYS; c++) {
-        short plane = ray_plane[c];
-        short rx = dx - (muls16(dy, plane) >> 6);
-        short ry = dy + (muls16(dx, plane) >> 6);
-        int mx = start_mx, my = start_my;
-        int sx, sy, step_idx_x, step_idx_y;
-        unsigned ax, ay;
-        s32 ddx, ddy, tx, ty;
-        s32 dist = 0, prev_dist = 0;
-        int side = 0, texx = 0;
-        int cur_floor = player_z;
-        int bottom_clip = HALF_H - 1;
-        u8 *out = (u8 *)bitmap + ((unsigned)c >> 2) * 32 + (c & 3);
-        int map_idx = (my << 6) | mx;
-
-        if (rx < 0) { sx = -1; step_idx_x = -1;     ax = -rx; }
-        else        { sx =  1; step_idx_x =  1;     ax =  rx; }
-
-        if (ry < 0) { sy = -1; step_idx_y = -MAP_W; ay = -ry; }
-        else        { sy =  1; step_idx_y =  MAP_W; ay =  ry; }
-
-        ddx = ax ? reciprocal[ax] : 0x7fffff;
-        ddy = ay ? reciprocal[ay] : 0x7fffff;
-
-        tx = ax ? ((u32)(u16)ddx * (u16)(sx < 0 ? p_frac_x : 256 - p_frac_x)) >> 8 : 0x7fffff;
-        ty = ay ? ((u32)(u16)ddy * (u16)(sy < 0 ? p_frac_y : 256 - p_frac_y)) >> 8 : 0x7fffff;
-
-        for (;;) {
-            u8 tile;
-            prev_dist = dist;
-            if (tx < ty) {
-                dist = tx;
-                tx += ddx;
-                mx += sx;
-                map_idx += step_idx_x;
-                side = 0;
-            } else {
-                dist = ty;
-                ty += ddy;
-                my += sy;
-                map_idx += step_idx_y;
-                side = 1;
-            }
-
-            /* Darken horizontal step floor surface before entering the next cell */
-            if (cur_floor > 0 && bottom_clip >= (HALF_H >> 1)) {
-                s32 sdist = dist < 16 ? 16 : dist;
-                int h = sdist > 9000 ? 1 : wall_height[sdist];
-                int eye_offset = (muls16((short)player_z, (short)h) * 43) >> 8;
-                int wall_bot = ((HALF_H + h) >> 1) + eye_offset;
-                int floor_y = wall_bot - ((muls16((short)cur_floor, (short)h) * 43) >> 8);
-                int min_y = HALF_H >> 1;
-                if (floor_y < min_y) floor_y = min_y;
-                if (floor_y <= bottom_clip) {
-                    fill_solid_span(out, step_floor_shade(cur_floor), floor_y, bottom_clip);
-                    bottom_clip = floor_y - 1;
-                    if (bottom_clip < 0) goto ray_done;
-                }
-            }
-
-            tile = flat_map[map_idx];
-            if (tile == TILE_EMPTY && cur_floor == 0) continue;
-
-            if (tile == TILE_WALL || tile == TILE_DOOR) {
-                if (dist < 16) dist = 16;
-                texx = ((side ? px + ((s32)dist * rx >> 8)
-                              : py + ((s32)dist * ry >> 8)) & 255) >> 2;
-                break;
-            }
-
-            if (tile == TILE_DIAG_NE) {
-                s32 hx = px + ((s32)dist * rx >> 8);
-                s32 hy = py + ((s32)dist * ry >> 8);
-                int lx = hx - (mx << 8);
-                int ly = hy - (my << 8);
-                int denom = rx + ry;
-                int abs_d = denom < 0 ? -denom : denom;
-                if (abs_d > 2) {
-                    s32 num = (s32)(256 - (lx + ly)) << 8;
-                    s32 t_diag = num / denom;
-                    s32 next_dist = (tx < ty) ? tx : ty;
-                    s32 hit_dist = dist + t_diag;
-                    if (hit_dist >= prev_dist && hit_dist <= next_dist) {
-                        int hit_lx;
-                        dist = hit_dist < 16 ? 16 : hit_dist;
-                        hit_lx = (px + ((s32)dist * rx >> 8)) - (mx << 8);
-                        if (hit_lx < 0) hit_lx = 0;
-                        if (hit_lx > 255) hit_lx = 255;
-                        texx = hit_lx >> 2;
-                        side = 0;
-                        break;
-                    }
-                }
-                continue;
-            }
-
-            if (tile == TILE_DIAG_NW) {
-                s32 hx = px + ((s32)dist * rx >> 8);
-                s32 hy = py + ((s32)dist * ry >> 8);
-                int lx = hx - (mx << 8);
-                int ly = hy - (my << 8);
-                int denom = rx - ry;
-                int abs_d = denom < 0 ? -denom : denom;
-                if (abs_d > 2) {
-                    s32 num = (s32)(ly - lx) << 8;
-                    s32 t_diag = num / denom;
-                    s32 next_dist = (tx < ty) ? tx : ty;
-                    s32 hit_dist = dist + t_diag;
-                    if (hit_dist >= prev_dist && hit_dist <= next_dist) {
-                        int hit_lx;
-                        dist = hit_dist < 16 ? 16 : hit_dist;
-                        hit_lx = (px + ((s32)dist * rx >> 8)) - (mx << 8);
-                        if (hit_lx < 0) hit_lx = 0;
-                        if (hit_lx > 255) hit_lx = 255;
-                        texx = hit_lx >> 2;
-                        side = 1;
-                        break;
-                    }
-                }
-                continue;
-            }
-
-            /* Step transitions: draw solid light-grey vertical riser when stepping up,
-               and always update cur_floor so stepping down clears step floor shading */
-            {
-                int new_floor = cell_floor_z(tile);
-                if (new_floor >= 0 && new_floor != cur_floor) {
-                    if (new_floor > cur_floor) {
-                        s32 sdist = dist < 16 ? 16 : dist;
-                        int h = sdist > 9000 ? 1 : wall_height[sdist];
-                        int eye_offset = (muls16((short)player_z, (short)h) * 43) >> 8;
-                        int wall_bot = ((HALF_H + h) >> 1) + eye_offset;
-                        int step_top = wall_bot - ((muls16((short)new_floor, (short)h) * 43) >> 8);
-                        int step_bot = wall_bot - ((muls16((short)cur_floor, (short)h) * 43) >> 8);
-
-                        if (step_bot > bottom_clip) step_bot = bottom_clip;
-                        if (step_top <= step_bot) {
-                            fill_solid_span(out, step_riser_shade(new_floor, side), step_top, step_bot);
-                            bottom_clip = step_top - 1;
-                        }
-                        if (bottom_clip < 0) goto ray_done;
-                    }
-                    cur_floor = new_floor;
-                }
-            }
-        }
-
-        {
-            int height = dist > 9000 ? 1 : wall_height[dist];
-            u16 step = texture_step[height];
-            const u8 *tex = (dist > 768 ? packed_texture_1 : packed_texture_0) + (texx << 5);
-
-            if (player_z == 0 && bottom_clip == HALF_H - 1 && height <= HALF_H) {
-                draw_strip_asm(out, tex, 0, step, height);
-            } else {
-                int eye_offset = (muls16((short)player_z, (short)height) * 43) >> 8;
-                int y0 = ((HALF_H - height) >> 1) + eye_offset;
-                int y1 = ((HALF_H + height) >> 1) + eye_offset - 1;
-                if (y1 > bottom_clip) y1 = bottom_clip;
-                if (y0 <= y1) {
-                    draw_span(out, tex, y0, y1, 0, step);
-                }
-            }
-        }
-        ray_done:;
-    }
-}
 
 static void present(int px, int py) {
     u32 source = (u32)bitmap >> 1;
@@ -906,17 +748,27 @@ void game_main(void) {
         u16 p = pad();
         int dx = 0, dy = 0;
         int new_face = 0;
-        int cur_z = cell_floor_z(flat_map[((py >> 8) << 6) | (px >> 8)]);
-        if (cur_z >= 0) player_z = cur_z;
+        int sid = portal_sector_at(px,py);
+        int cur_ceiling = sid>=0?portal_sectors[sid].ceiling:6;
+        if (sid >= 0) player_z = portal_sectors[sid].floor;
 
         if (p & 4) { angle = (angle - 2) & 255; new_face = -1; }
         if (p & 8) { angle = (angle + 2) & 255; new_face = 1; }
         if (p & 1) { dx = sintab[(angle + 64) & 255] >> 4; dy = sintab[angle] >> 4; }
         if (p & 2) { dx = -(sintab[(angle + 64) & 255] >> 4); dy = -(sintab[angle] >> 4); }
 
-        if (dx && !blocked(px + dx + (dx > 0 ? 64 : -64), py, player_z)) px += dx;
-        if (dy && !blocked(px, py + dy + (dy > 0 ? 64 : -64), player_z)) py += dy;
+#ifdef PORTAL_VECTOR_MAP
+        if (dx && !blocked(px+dx,py,player_z,cur_ceiling)) px+=dx;
+        sid=portal_sector_at(px,py);
+        if(sid>=0) { player_z=portal_sectors[sid].floor; cur_ceiling=portal_sectors[sid].ceiling; }
+        if (dy && !blocked(px,py+dy,player_z,cur_ceiling)) py+=dy;
+#else
+        if (dx && !blocked(px + dx + (dx > 0 ? 64 : -64), py, player_z, cur_ceiling)) px += dx;
+        if (dy && !blocked(px, py + dy + (dy > 0 ? 64 : -64), player_z, cur_ceiling)) py += dy;
+#endif
 
+        sid = portal_sector_at(px,py);
+        if (sid >= 0) player_z = portal_sectors[sid].floor;
         render(px, py, angle, player_z);
         present(px, py);
         if (new_face != face_dir) {
