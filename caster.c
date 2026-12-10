@@ -13,23 +13,14 @@ typedef long s32;
 #define DATA8 (*(volatile u8 *)0xa10003)
 #define PADCTRL (*(volatile u8 *)0xa10009)
 
-#define COLS 28
-#define ROWS 18
-#define RAYS 112
-#define HALF_H 72
-#define VIEW_X 6
+#include "viewport.h"
 
 #define MAP_W 64
 #define MAP_H 40
 #define MAP_SIZE (MAP_W * MAP_H)
 
-/* VRAM tile layout:
-   0          = empty background
-   1 .. 504   = 3D viewport (COLS * ROWS = 504 tiles)
-   505 .. 517 = digits and FPS label font (13 tiles)
-   518 .. 557 = 1x1 minimap (8x5 tiles = 64x40 pixels)
-   558 .. 669 = Doom status bar (28x4 tiles = 224x32 pixels)
-*/
+/* VRAM tile layout: empty tile, 260 viewport tiles, 13 glyph tiles,
+   40 minimap tiles, then the unchanged 112-tile status bar. */
 #define FONT_TILE_BASE (1 + COLS * ROWS)
 #define MAP_TILE_BASE  (FONT_TILE_BASE + 13)
 #define MAP_TILES_X    (MAP_W / 8) /* 8 tiles */
@@ -47,6 +38,7 @@ static u16 bitmap[COLS * ROWS * 16];
 static u16 minimap_buf[MAP_TILES_CNT * 16];
 static u16 sbar_buf[SBAR_TILES_CNT * 16];
 volatile u16 vblank_ticks;
+extern volatile u16 portal_dma_pending; /* Owned by boot.S H-Int handler. */
 static u16 shown_fps;
 
 static u16 row_byte_offset[HALF_H];
@@ -77,7 +69,8 @@ static u16 mod16(u16 n, u16 d) {
     return (u16)(q >> 16);
 }
 
-/* Fast sky (0x1111) and floor (0x2222) fill for 28x18 tiles (8064 bytes per half) */
+/* 160x104: six full tile rows of sky/floor plus a split middle tile row.
+   Horizon 52 falls halfway through tile row 6, not at a tile boundary. */
 static void clear_sky_floor(void) {
     __asm__ volatile (
         "movem.l %%d0-%%d7/%%a0-%%a1, -(%%sp)\n\t"
@@ -90,11 +83,23 @@ static void clear_sky_floor(void) {
         "move.l  %%d0, %%d5\n\t"
         "move.l  %%d0, %%d6\n\t"
         "movea.l %%d0, %%a1\n\t"
-        "move.w  #251, %%d7\n\t"      /* 252 * 32 = 8064 bytes (top half) */
+        "move.w  #119, %%d7\n\t"      /* 120 * 32 = 3840 bytes (sky) */
         "1:\n\t"
         "movem.l %%d0-%%d6/%%a1, (%%a0)\n\t"
         "lea     32(%%a0), %%a0\n\t"
         "dbra    %%d7, 1b\n\t"
+        "move.l  #0x22222222, %%d1\n\t"
+        "move.w  #19, %%d7\n\t"
+        "3:\n\t"
+        "move.l  %%d0, (%%a0)+\n\t"
+        "move.l  %%d0, (%%a0)+\n\t"
+        "move.l  %%d0, (%%a0)+\n\t"
+        "move.l  %%d0, (%%a0)+\n\t"
+        "move.l  %%d1, (%%a0)+\n\t"
+        "move.l  %%d1, (%%a0)+\n\t"
+        "move.l  %%d1, (%%a0)+\n\t"
+        "move.l  %%d1, (%%a0)+\n\t"
+        "dbra    %%d7, 3b\n\t"
         "move.l  #0x22222222, %%d0\n\t"
         "move.l  %%d0, %%d1\n\t"
         "move.l  %%d0, %%d2\n\t"
@@ -103,7 +108,7 @@ static void clear_sky_floor(void) {
         "move.l  %%d0, %%d5\n\t"
         "move.l  %%d0, %%d6\n\t"
         "movea.l %%d0, %%a1\n\t"
-        "move.w  #251, %%d7\n\t"      /* 252 * 32 = 8064 bytes (bottom half) */
+        "move.w  #119, %%d7\n\t"      /* 120 * 32 = 3840 bytes (floor) */
         "2:\n\t"
         "movem.l %%d0-%%d6/%%a1, (%%a0)\n\t"
         "lea     32(%%a0), %%a0\n\t"
@@ -140,14 +145,6 @@ static inline int cell_floor_z(u8 tile) {
         case TILE_PODIUM: return 3;
         default:          return -1;
     }
-}
-
-/* Dark grey shade for horizontal step floor surfaces */
-static inline u8 step_floor_shade(int z) {
-    if (z == 1) return 0x55;
-    if (z == 2) return 0x44;
-    if (z >= 3) return 0x33;
-    return 0x22;
 }
 
 /* Lighter grey shade for untextured vertical step risers */
@@ -646,7 +643,7 @@ static void init(void) {
 #endif
 
     for (i = 0; i < HALF_H; i++)
-        row_byte_offset[i] = (i >> 2) * COLS * 32 + (i & 3) * 8;
+        row_byte_offset[i] = (i >> 3) * COLS * 32 + (i & 7) * 4;
 
     for (i = 0; i < 24; i++) reg(i, regs[i]);
     vram(0); for (i = 0; i < 32768; i++) DATA = 0;
@@ -688,14 +685,14 @@ static void init(void) {
         if (y < MAP_TILES_Y && x < MAP_TILES_X) {
             tile = MAP_TILE_BASE + y * MAP_TILES_X + x;
         }
-        /* Centered 28x18 tile 3D viewport (x=6..33, y=5..22) */
-        if (y >= 5 && y < 23 && x >= VIEW_X && x < VIEW_X + COLS) {
-            tile = (1 + (y - 5) * COLS + (x - VIEW_X)) | (2 << 13);
+        /* Centered 20x13 tile viewport: 160x104 pixels at (80,40). */
+        if (y >= VIEW_Y && y < VIEW_Y + ROWS && x >= VIEW_X && x < VIEW_X + COLS) {
+            tile = (1 + (y - VIEW_Y) * COLS + (x - VIEW_X)) | (2 << 13);
         }
-        /* 28x4 tile Doom status bar directly below the 3D viewport (x=6..33, y=23..26) */
-        if (y >= 23 && y < 23 + SBAR_TILES_Y && x >= VIEW_X && x < VIEW_X + SBAR_TILES_X) {
-            int sbar_tx = x - VIEW_X;
-            tile = SBAR_TILE_BASE + (y - 23) * SBAR_TILES_X + sbar_tx;
+        /* Keep the 28x4 status bar centered below the narrower viewport. */
+        if (y >= SBAR_VIEW_Y && y < SBAR_VIEW_Y + SBAR_TILES_Y && x >= SBAR_VIEW_X && x < SBAR_VIEW_X + SBAR_TILES_X) {
+            int sbar_tx = x - SBAR_VIEW_X;
+            tile = SBAR_TILE_BASE + (y - SBAR_VIEW_Y) * SBAR_TILES_X + sbar_tx;
             /* Assign Palette 1 (bit 13) to the 4x4 mugshot tile block (tx=12..15) */
             if (sbar_tx >= 12 && sbar_tx <= 15) {
                 tile |= (1 << 13);
@@ -708,6 +705,10 @@ static void init(void) {
     }
 
     PADCTRL = 0x40; DATA8 = 0x40;
+    /* One H-Int near the first unused line; no VDP access in the handler
+       unless present() has armed a complete framebuffer transfer. */
+    reg(10, PORTAL_BLANK_LINE);
+    reg(0, 0x14);
     reg(1, 0x74);
     __asm__ volatile ("move.w #0x2000,%%sr" ::: "cc", "memory");
 }
@@ -716,14 +717,17 @@ static void init(void) {
 
 static void present(int px, int py) {
     u32 source = (u32)bitmap >> 1;
-    while (CTRL & 8) {}
-    while (!(CTRL & 8)) {}
+    /* Program registers before arming. An idle H-Int touches no VDP ports,
+       so it cannot split the main thread's two-word VDP commands. */
     reg(19, (COLS * ROWS * 16) & 255);
     reg(20, (COLS * ROWS * 16) >> 8);
     reg(21, source & 255);
     reg(22, (source >> 8) & 255);
     reg(23, (source >> 16) & 127);
-    CTRL = 0x4020; CTRL = 0x0080;
+    __asm__ volatile ("" ::: "memory"); /* Framebuffer stores precede DMA. */
+    portal_dma_pending = 1;
+    while (portal_dma_pending) {} /* H-Int transfers, restores DISP, then clears. */
+    __asm__ volatile ("" ::: "memory");
 
     update_minimap(px, py);
 

@@ -4,3 +4,11 @@ game.elf
 *.jpg
 *.webp
 test*
+!test_texture_spans.py
+!test_span_asm.py
+!test_water.py
+!test_floor_shading.py
+!test_heights.py
+!test_projected.py
+!test_video_dma.py
+!test_wall_uv.py

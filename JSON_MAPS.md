@@ -158,6 +158,32 @@ rooms and closed portals are permitted.
 
 ## Runtime movement and rendering
 
+The portal viewport is 160x104 physical pixels: 80 rendered columns doubled
+horizontally and 104 scanlines without vertical duplication. It uses 20x13 VDP
+tiles and an 8320-byte framebuffer/DMA transfer. The view starts at (80,40);
+the unchanged 224x32 status bar is centered directly below it at (48,144).
+`viewport.h` defines the layout and the vertical projection scale; the generated
+span assembly and background clear are specialized for this format. Rebuild with
+`build.sh` after renderer changes. The legacy `--dda` layout is unchanged.
+Portal builds use extended display blanking for framebuffer DMA. `present()`
+programs the transfer and arms a request; the level-4 H-Int handler starts it on
+scanline 176, immediately below the status bar. It disables display, transfers
+8320 bytes, waits for DMA completion, then restores display before releasing the
+main thread. An idle H-Int performs no VDP accesses, so normal two-word VDP
+commands cannot be split by the handler. The V-Int handler remains a tick counter;
+no display restoration depends on an interrupt during a stalled DMA.
+
+BlastEm NTSC/PAL checks observe transfer start on line 176 and completion on line
+217 (before VBlank at 224). These are emulator observations, not real-hardware
+validation or an FPS guarantee. `PORTAL_BLANK_LINE` and the compile-time timing
+limits are in `viewport.h`. Revalidate timing before changing viewport/DMA size.
+The upper minimap/FPS area remains visible. Legacy `--dda` leaves H-Int disabled.
+Diagnostics available in an emulator debugger: `portal_dma_begin_hv`,
+`portal_dma_end_hv` (high byte is vertical count), `portal_dma_transfers`, and
+`portal_dma_pending`. Run `python3 -I gcc/test_video_dma.py` with an X11 DISPLAY
+to build a temporary ROM and verify 16 successive transfers in NTSC and PAL.
+An optional `--screenshot /new/path.png` captures only the test emulator window.
+
 Vector builds use convex-sector point lookup and wall-based collision, not the
 rasterized minimap. Movement checks step height and overlapping vertical
 clearance. Wall clearance is a conservative circular approximation: diagonal
@@ -215,8 +241,18 @@ cleaned geometry but the red outline remains the original for comparison.
 
 Pure blue **fill** (`#0000ff`, `#00f`, or `blue`) marks water; red **stroke**
 still marks solid walls. Use closed straight-sided polygons/paths or rectangles
-with `stroke="none"`. Default unmarked ground is gray; water is flat blue.
-Water does not change movement, height, or collision and is not animated.
+with `stroke="none"`. Dry ground uses the configurable `FLOOR_RGB` color and
+three depth-based coverage bands; water is flat dark navy. Near ground is solid;
+mid/far ground mixes the floor color with black using a screen-fixed 4x4 ordered
+dither (one physical scanline per logical row). Change `FLOOR_MID_DITHER` /
+`FLOOR_FAR_DITHER` in `generate_wall_texture.py` (integer colored-pixel counts
+from 0 to 16; defaults 8/4) and regenerate the palette to tune coverage.
+Floor distance thresholds are in `portal_renderer.h` and account for the camera
+height above each sector floor.
+The rendered water surface sits 0.625 height units below its sector floor
+(about one tenth of a standard six-unit wall), exposing textured banks at
+land boundaries. This is visual only: movement and collision heights remain
+unchanged. Water is not animated.
 
 For now water boundaries must be disjoint simple closed loops strictly inside
 the walkable red outline: do not touch/cross walls or other water boundaries.

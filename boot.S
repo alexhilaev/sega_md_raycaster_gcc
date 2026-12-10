@@ -2,9 +2,11 @@
         .cpu 68000
         .section .vectors,"a"
         .long 0x00fffffc, _start
-        .rept 28
+        .rept 26
         .long exception
         .endr
+        .long hblank_irq
+        .long exception
         .long vblank_irq
         .rept 33
         .long exception
@@ -39,6 +41,31 @@ _start:
 3:      jsr game_main
 exception:
         bra.s exception
+/* These BSS diagnostics are also safe in the legacy DDA build, where H-Int
+   stays disabled. Main code arms only after programming all DMA registers,
+   then touches no VDP ports until the handler clears portal_dma_pending. */
+        .comm portal_dma_pending,2,2
+        .comm portal_dma_begin_hv,2,2
+        .comm portal_dma_end_hv,2,2
+        .comm portal_dma_transfers,2,2
+hblank_irq:
+        tst.w portal_dma_pending
+        beq.s 4f
+        move.l %d0,-(%sp)
+        move.w 0xc00008,portal_dma_begin_hv
+        move.w #0x8134,0xc00004   /* DMA/V-Int on, display off (V28). */
+        move.l #0x40200080,0xc00004 /* RAM -> VRAM tile 1. CPU stalls for DMA. */
+5:      move.w 0xc00004,%d0
+        btst #1,%d0
+        bne.s 5b
+        move.w 0xc00008,portal_dma_end_hv
+        move.w #0x8174,0xc00004   /* Restore display before the next frame. */
+        addq.w #1,portal_dma_transfers
+        clr.w portal_dma_pending
+        .globl portal_dma_done
+portal_dma_done:
+        move.l (%sp)+,%d0
+4:      rte
 vblank_irq:
         addq.w #1,vblank_ticks
         rte

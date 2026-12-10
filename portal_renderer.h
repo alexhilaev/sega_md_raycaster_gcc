@@ -1,5 +1,6 @@
 /* Projected wall spans with convex-sector portal windows.
    Original implementation: no per-column ray/edge intersection searches. */
+#include "wall_palette.h"
 #ifndef PORTAL_MAP_HEADER
 #define PORTAL_MAP_HEADER "portals_generated.h"
 #endif
@@ -14,7 +15,13 @@
 #define PORTAL_STACK_SIZE (RAYS * 4)
 typedef struct { short sector,left,right; } PortalWindow;
 static PortalWindow portal_stack[PORTAL_STACK_SIZE];
-static u8 portal_seen[PORTAL_SECTOR_COUNT][(RAYS+7)/8];
+/* Union gives aligned, alias-safe longword access. The final word may contain
+   padding: clear it too, without writing beyond the allocated object. */
+static union {
+    u8 bytes[PORTAL_SECTOR_COUNT][(RAYS+7)/8];
+    u32 words[(PORTAL_SECTOR_COUNT*((RAYS+7)/8)+3)/4];
+} portal_seen_storage;
+#define portal_seen (portal_seen_storage.bytes)
 static signed char portal_bottom[RAYS];
 static signed char portal_top[RAYS];
 /* Diagnostics available to an emulator debugger. Never silently overwrite work. */
@@ -93,7 +100,7 @@ static int portal_clip(PortalPoint *a,PortalPoint *b,int plane) {
 }
 
 /* Overflow-safe setup interpolation. The remainder product is bounded by
-   the 112-column screen width in 8-bit subpixel units. */
+   the viewport width in 8-bit subpixel units. */
 static s32 portal_lerp(s32 delta,int distance,int width) {
     u32 n=delta<0?0UL-(u32)delta:(u32)delta;
     u32 qr=n;
@@ -115,6 +122,8 @@ static s32 portal_lerp(s32 delta,int distance,int width) {
 }
 
 static int portal_project(s32 x,s32 z) {
+    /* Scale both coordinates together: DIVS needs a signed 16-bit divisor.
+       Keep MULS.W: the equivalent long shifts cost more on the 68000. */
     while(z>32767) { x>>=1; z>>=1; }
     return RAYS*128+divs32_16(muls16((short)x,RAYS*128),(short)z);
 }
@@ -124,6 +133,42 @@ static int portal_project(s32 x,s32 z) {
 #define PORTAL_BODY_HEIGHT 4
 static int portal_height_y(int h,int player_z,int level) {
     return HALF_H/2+((muls16(3+player_z-level,h)*43)>>8);
+}
+
+/* Render-only water recess: 10/16 of a unit, about 1/10 of a six-unit wall.
+   Keep movement/collision floors in the map's original integer units. */
+static int portal_floor_level(int sid) {
+    return portal_sectors[sid].floor*16-(PORTAL_FLOOR_IS_WATER(sid)?10:0);
+}
+static int portal_floor_y(int h,int player_z,int level) {
+    return HALF_H/2+((muls16((3+player_z)*16-level,h)*43)>>12);
+}
+
+/* Dry floors fade with depth, not with the distance to the wall behind them.
+   For a horizontal plane, depth is proportional to eye-height / (y-horizon).
+   Thresholds approximate depths 512 and 1024 without per-pixel division.
+   Increasing the shifts moves the bright part nearer to the camera. */
+/* Pattern phase uses absolute screen coordinates, including clipped portals.
+   The existing unrolled sampler reads precomputed bytes; no pixel-time Bayer
+   calculation, division or brightness branch. Each logical row is one physical scanline. */
+static void portal_dither_floor(u8 *out,const unsigned char pattern[2][256],int first,int last) {
+    if(first<=last)
+        draw_span(out,pattern[(unsigned long)out&1],first,last,(u16)(first<<8),256);
+}
+
+static void portal_draw_floor(u8 *out,int first,int last,int mid_y,int near_y) {
+    int end;
+    if(first<mid_y) {
+        end=last<mid_y-1?last:mid_y-1;
+        portal_dither_floor(out,floor_dither_far,first,end);
+        first=end+1;
+    }
+    if(first<=last && first<near_y) {
+        end=last<near_y-1?last:near_y-1;
+        portal_dither_floor(out,floor_dither_mid,first,end);
+        first=end+1;
+    }
+    if(first<=last) fill_solid_span(out,0x22,first,last);
 }
 
 static int portal_can_enter(int sid,int current_floor,int current_ceiling) {
@@ -162,7 +207,8 @@ static int portal_vector_blocked(int px,int py,int floor,int ceiling) {
 #endif
 
 /* Texture coordinates stay anchored to the unclipped wall, including when a
-   nearer portal removes the top of it. The texture table mirrors vertically. */
+   nearer portal removes the top of it. Each 256-byte texture column contains
+   four mirrored 64-row periods, indexed by the high byte of the Q8 position. */
 static inline __attribute__((always_inline)) void portal_draw_wall(u8 *out,const u8 *tex,int y0,int y1,int top,int bottom) {
     int height=y1-y0+1,first=y0,last=y1;
     u16 step,pos;
@@ -186,8 +232,10 @@ static void render(int px,int py,int angle,int player_z) {
     clear_sky_floor();
     portal_spans=0;
     if(initial<0) return;
-    for(s=0;s<(int)PORTAL_SECTOR_COUNT;s++)
-        for(c=0;c<(RAYS+7)/8;c++) portal_seen[s][c]=0;
+    for(s=0;s<(int)(sizeof(portal_seen_storage.words)/sizeof(u32));s++)
+        portal_seen_storage.words[s]=0;
+    /* GCC already emits paired MOVE.L/CLR.L stores.
+       Keep byte declarations: no pointer punning or alignment assumptions. */
     for(c=0;c<RAYS;c++) { portal_bottom[c]=HALF_H-1; portal_top[c]=0; }
     portal_stack[count++]=(PortalWindow){initial,0,RAYS};
 #ifdef PORTAL_VECTOR_MAP
@@ -220,7 +268,13 @@ static void render(int px,int py,int angle,int player_z) {
     while(count) {
         PortalWindow window=portal_stack[--count];
         const PortalSector *sector=&portal_sectors[window.sector];
+        int sector_floor=portal_floor_level(window.sector);
+        int floor_eye=(3+player_z)*16-sector_floor;
+        int floor_mid_y,floor_near_y;
         int wi;
+        if(floor_eye<0) floor_eye=0;
+        floor_mid_y=HALF_H/2+((floor_eye*137)>>9);
+        floor_near_y=HALF_H/2+((floor_eye*137)>>8);
         /* A queued window may have been closed by a nearer branch since it
            was pushed. Do not transform the sector's walls again in that case. */
         for(c=window.left;c<window.right;c++)
@@ -237,10 +291,13 @@ static void render(int px,int py,int angle,int player_z) {
             int x0,x1,left,right,width,run=-1;
             int last_h=-1,cached_floor_y=0,cached_ceiling_y=0;
             int textured=w->next<0 || sector->ceiling<=sector->floor ||
-                          portal_sectors[w->next].floor>sector->floor ||
+                          (w->next>=0 && portal_floor_level(w->next)>sector_floor) ||
                           portal_sectors[w->next].ceiling<sector->ceiling;
             u16 iz0,iz1;
             s32 iz,izstep,uz,uzstep,uz0,uz1;
+            s32 tex_u=0,tex_step=0;
+            int tex_end=-1;
+            u16 tex_endpoint=0;
             short wx0=w->x0*16-px,wy0=w->y0*16-py;
             short wx1=w->x1*16-px,wy1=w->y1*16-py;
             s32 ax,az,bx,bz;
@@ -266,8 +323,16 @@ static void render(int px,int py,int angle,int player_z) {
             }
             if(az>=4096 && ax>=-az && ax<=az) exact0=portal_project(ax,az);
             if(bz>=4096 && bx>=-bz && bx<=bz) exact1=portal_project(bx,bz);
-            a.u=(ex?w->x0:w->y0)*4;
-            b.u=(ex?w->x1:w->y1)*4;
+            /* Use the dominant wall axis, not merely a nonzero X delta:
+               nearly vertical vector edges must retain their UV density.
+               World coordinates keep phase stable across collinear edges. */
+            if((ex<0?-ex:ex)>=(ey<0?-ey:ey)) {
+                a.u=w->x0*4;
+                b.u=w->x1*4;
+            } else {
+                a.u=w->y0*4;
+                b.u=w->y1*4;
+            }
             if(!portal_clip(&a,&b,0) || !portal_clip(&a,&b,1) || !portal_clip(&a,&b,2)) continue;
             x0=exact0>=0?exact0:RAYS*128+divs32_16(muls16(a.x,RAYS*128),a.z);
             x1=exact1>=0?exact1:RAYS*128+divs32_16(muls16(b.x,RAYS*128),b.z);
@@ -313,7 +378,7 @@ static void render(int px,int py,int angle,int player_z) {
                 if(textured) uzstep=portal_lerp(uz1-uz0,256,width);
             }
             portal_spans++;
-            for(c=left;c<right;c++,iz+=izstep,uz+=uzstep) {
+            for(c=left;c<right;c++,iz+=izstep,uz+=uzstep,tex_u+=tex_step) {
                 int bottom=portal_bottom[c],top=portal_top[c],h,floor_y,ceiling_y;
                 u16 inv=(iz+128)>>8;
                 u8 mask=1u<<(c&7);
@@ -322,26 +387,28 @@ static void render(int px,int py,int angle,int player_z) {
                 if(bottom<top || (portal_seen[window.sector][c>>3]&mask)) goto next_column;
                 portal_seen[window.sector][c>>3]|=mask;
                 if(!inv) inv=1;
-                h=portal_mulu(inv,18000)>>20;
+                h=portal_mulu(inv,PORTAL_HEIGHT_SCALE)>>20;
                 if(h<1) h=1;
-                if(h>1125) h=1125;
+                if(h>PORTAL_MAX_HEIGHT) h=PORTAL_MAX_HEIGHT;
                 if(h==last_h) {
                     floor_y=cached_floor_y; ceiling_y=cached_ceiling_y;
-                } else if(sector->floor==player_z && sector->ceiling==player_z+6) {
+                } else if(sector->floor==player_z && sector->ceiling==player_z+6 &&
+                          !PORTAL_FLOOR_IS_WATER(window.sector)) {
                     /* Common six-unit room: project symmetric +/-3 heights
                        with shifts/adds, preserving negative floor rounding. */
                     int projected=(h<<7)+h;
                     floor_y=HALF_H/2+(projected>>8);
                     ceiling_y=HALF_H/2-((projected+255)>>8);
                 } else {
-                    floor_y=portal_height_y(h,player_z,sector->floor);
+                    floor_y=portal_floor_y(h,player_z,sector_floor);
                     ceiling_y=portal_height_y(h,player_z,sector->ceiling);
                 }
                 last_h=h; cached_floor_y=floor_y; cached_ceiling_y=ceiling_y;
                 if(floor_y<=bottom) {
                     int first=floor_y<top?top:floor_y;
-                    fill_solid_span(out,PORTAL_FLOOR_IS_WATER(window.sector)?0xff:
-                                    step_floor_shade(sector->floor),first,bottom);
+                    if(PORTAL_FLOOR_IS_WATER(window.sector))
+                        fill_solid_span(out,0xff,first,bottom);
+                    else portal_draw_floor(out,first,bottom,floor_mid_y,floor_near_y);
                     bottom=floor_y-1;
                 }
                 if(ceiling_y>top) {
@@ -351,16 +418,49 @@ static void render(int px,int py,int angle,int player_z) {
                 }
                 if(bottom<top) { portal_bottom[c]=-1; goto next_column; }
                 {
-                    int nf=w->next<0?sector->floor:portal_sectors[w->next].floor;
+                    int nf=w->next<0?sector_floor:portal_floor_level(w->next);
                     int nc=w->next<0?sector->ceiling:portal_sectors[w->next].ceiling;
-                    int opening_floor=nf>sector->floor?nf:sector->floor;
+                    int opening_floor=nf>sector_floor?nf:sector_floor;
                     int opening_ceiling=nc<sector->ceiling?nc:sector->ceiling;
                     const u8 *tex=0;
                     if(textured) {
-                        u16 texx=portal_divu(uz<0?0:(u32)uz,inv)&63;
-                        tex=(inv<1365?packed_texture_1:packed_texture_0)+(texx<<5);
+                        u16 texx;
+                        if(right-left<8 || izstep!=0) {
+                            /* u/z divided by varying 1/z is not affine. Four-column
+                               chords can miss by almost a whole texture period
+                               at grazing angles; use exact perspective here. */
+                            texx=portal_divu(uz<0?0:(u32)uz,inv)&63;
+                        } else {
+                            /* Constant depth only: u is affine, so rounded Q8
+                               anchors differ from exact sampling by <1 texel
+                               away from the zero clamp. Shared endpoints save
+                               divisions without bending a perspective curve.
+                               Occluded columns still advance tex_u; if they
+                               skip an anchor, restart at the next visible one.
+                               Tail blocks use powers of two, never a division
+                               for the interpolation step or an off-wall sample. */
+                            if(c>=tex_end) {
+                                u16 start=c==tex_end?tex_endpoint:
+                                    portal_divu(uz<0?0:(u32)uz,inv);
+                                int shift=c+4<right?2:c+2<right?1:0;
+                                int distance=c+1<right?1<<shift:0;
+                                tex_u=(s32)start<<8;
+                                tex_step=0;
+                                tex_end=c+distance;
+                                if(distance) {
+                                    s32 end_iz=iz+(s32)((u32)izstep<<shift);
+                                    s32 end_uz=uz+(s32)((u32)uzstep<<shift);
+                                    u16 end_inv=(end_iz+128)>>8;
+                                    if(!end_inv) end_inv=1;
+                                    tex_endpoint=portal_divu(end_uz<0?0:(u32)end_uz,end_inv);
+                                    tex_step=(s32)((u32)((s32)tex_endpoint-start)<<(8-shift));
+                                }
+                            }
+                            texx=(tex_u>>8)&63;
+                        }
+                        tex=(inv<1365?packed_texture_1:packed_texture_0)+(texx<<8);
                     }
-                    if(w->next<0 || opening_ceiling<=opening_floor) {
+                    if(w->next<0 || opening_ceiling*16<=opening_floor) {
                         PORTAL_WALL_HIT(c,w);
                         portal_draw_wall(out,tex,ceiling_y,floor_y-1,top,bottom);
                         portal_bottom[c]=-1;
@@ -370,8 +470,8 @@ static void render(int px,int py,int angle,int player_z) {
                             portal_draw_wall(out,tex,ceiling_y,end-1,top,bottom);
                             if(end>top) top=end;
                         }
-                        if(nf>sector->floor) {
-                            int start=portal_height_y(h,player_z,nf);
+                        if(nf>sector_floor) {
+                            int start=portal_floor_y(h,player_z,nf);
                             portal_draw_wall(out,tex,start,floor_y-1,top,bottom);
                             if(start<=bottom) bottom=start-1;
                         }
